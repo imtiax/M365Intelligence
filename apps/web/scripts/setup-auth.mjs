@@ -28,8 +28,7 @@ if (compose && !force && existsSync(composeEnvFile)) throw new Error(`Compose en
 const salt = randomBytes(24).toString('base64url');
 const passwordHash = Buffer.from(await scrypt(password, salt, 64, { N: 32768, r: 8, p: 1, maxmem: 64 * 1024 * 1024 })).toString('hex');
 const auth = {
-  tenantId: randomUUID(),
-  users: [{ username, name: 'Local Platform Administrator', title: 'Platform Administrator', roles: ['platform-admin'], salt, passwordHash }],
+  users: [{ username, name: 'Local Platform Administrator', title: 'Platform Administrator', tenantId: randomUUID(), roles: ['platform-admin'], salt, passwordHash }],
   sessionSecret: randomBytes(48).toString('base64url'),
   internalApiSecret: randomBytes(48).toString('base64url'),
 };

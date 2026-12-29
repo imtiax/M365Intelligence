@@ -14,7 +14,7 @@ services:
         condition: service_healthy
     networks: [edge, app]
     read_only: true
-    tmpfs: [/var/cache/nginx, /var/run]
+    tmpfs: [/var/cache/nginx, /var/run, /tmp]
     restart: unless-stopped
 
   web:

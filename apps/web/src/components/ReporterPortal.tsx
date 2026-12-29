@@ -426,7 +426,7 @@ export function ReporterPortal() {
           {route.kind === "schedules" && (
             <CollectionPage
               title="Scheduled deliveries" testid="portal-schedules-page"
-              empty="No schedules yet." emptyAction={{ label: "Browse reports", run: () => openReport("entra-signin-failures") }}
+              empty="No schedules yet." emptyAction={{ label: "Browse reports", run: () => openReport("entra-signins") }}
               items={schedules.map((s) => ({
                 id: s.id, title: s.name, badge: s.status,
                 sub: `${findReport(s.reportId)?.name ?? s.reportId} · ${s.frequency} at ${s.time} · ${s.format} → ${s.recipients || "no recipients"}${s.suppressEmpty ? " · skips empty results" : ""}`,
@@ -443,7 +443,7 @@ export function ReporterPortal() {
           {route.kind === "alerts" && (
             <CollectionPage
               title="Alert Center" testid="portal-alerts-page"
-              empty="No alert policies yet." emptyAction={{ label: "Browse reports", run: () => openReport("entra-signin-failures") }}
+              empty="No alert policies yet." emptyAction={{ label: "Browse reports", run: () => openReport("entra-signins") }}
               items={alerts.map((a) => ({
                 id: a.id, title: a.name, badge: a.status, badge2: a.lastOutcome,
                 sub: `${findReport(a.reportId)?.name ?? a.reportId} · ${a.mode === "Threshold" ? `fires when count ${a.operator} ${a.threshold}` : `fires on +${a.trendPercent}% vs same day last week`}`,
@@ -527,7 +527,7 @@ function Dashboard({ openReport, openAlerts, alerts }: { openReport: (id: string
         <div className="pr-panel">
           <div className="pr-panel-head">
             <div><h2>Sign-in activity · 30 days</h2><p className="pr-sub">Success and failure volume. Investigate the failure spike through the audit plane.</p></div>
-            <button className="pr-btn" onClick={() => openReport("entra-signin-failures")}>Failed sign-ins</button>
+            <button className="pr-btn" onClick={() => openReport("entra-signins", [{ column: "status", op: "equals", value: "Failure" }])}>Failed sign-ins</button>
           </div>
           <div className="pr-chart-wrap">
             <ResponsiveContainer>
@@ -544,17 +544,13 @@ function Dashboard({ openReport, openAlerts, alerts }: { openReport: (id: string
         </div>
         <div className="pr-panel">
           <div className="pr-panel-head">
-            <div><h2>License distribution</h2><p className="pr-sub">Click a segment to open the matching user report.</p></div>
+            <div><h2>License distribution</h2><p className="pr-sub">Click a segment to open the user report.</p></div>
           </div>
           <div className="pr-chart-wrap">
             <ResponsiveContainer>
               <PieChart>
                 <Pie data={licenseSplit} dataKey="value" nameKey="name" innerRadius="55%" outerRadius="82%" paddingAngle={2}
-                  onClick={(entry) => {
-                    const name = (entry as unknown as { name?: string }).name;
-                    if (name === "Guests") openReport("entra-guests");
-                    else openReport("entra-licensed-users", name ? [{ column: "licensed", op: "equals", value: name }] : undefined);
-                  }}>
+                  onClick={() => openReport("entra-all-users")}>
                   {licenseSplit.map((_, i) => <Cell key={i} fill={PALETTE[i]} cursor="pointer" />)}
                 </Pie>
                 <Legend iconType="circle" wrapperStyle={LEGEND_STYLE} />
@@ -568,7 +564,7 @@ function Dashboard({ openReport, openAlerts, alerts }: { openReport: (id: string
         <div className="pr-panel">
           <div className="pr-panel-head">
             <div><h2>Recent audit activity</h2><p className="pr-sub">Latest events from the unified audit trail — retained indefinitely in the platform store.</p></div>
-            <button className="pr-btn" onClick={() => openReport("sec-audit-search")}>Open audit search</button>
+            <button className="pr-btn" onClick={() => openReport("security-audit")}>Open audit search</button>
           </div>
           <div className="pr-mini-list">
             {recentAudit.map((e, i) => (
@@ -583,7 +579,7 @@ function Dashboard({ openReport, openAlerts, alerts }: { openReport: (id: string
         <div className="pr-panel">
           <div className="pr-panel-head">
             <div><h2>Device compliance · 30 days</h2><p className="pr-sub">Managed device posture trend from Intune.</p></div>
-            <button className="pr-btn" onClick={() => openReport("intune-noncompliant")}>Non-compliant</button>
+            <button className="pr-btn" onClick={() => openReport("intune-devices", [{ column: "compliance", op: "equals", value: "Non-compliant" }])}>Non-compliant</button>
           </div>
           <div className="pr-chart-wrap">
             <ResponsiveContainer>
@@ -1195,7 +1191,7 @@ function DetailDrawer({ def, row, onClose, onNavigate, notify }: {
         <div className="pr-drawer-body">
           <div className="pr-drawer-actions">
             {upn && <button className="pr-btn" data-testid="portal-drawer-signins" onClick={() => onNavigate("entra-signins", [{ column: "upn", op: "equals", value: upn }])}>Sign-in activity</button>}
-            {upn && <button className="pr-btn" data-testid="portal-drawer-audit" onClick={() => onNavigate("sec-audit-search", [{ column: "actorUpn", op: "equals", value: upn }])}>Audit activity</button>}
+            {upn && <button className="pr-btn" data-testid="portal-drawer-audit" onClick={() => onNavigate("security-audit", [{ column: "actor", op: "equals", value: upn }])}>Audit activity</button>}
             {upn && <button className="pr-btn" onClick={async () => notify((await copyText(upn)) ? "UPN copied to clipboard." : "Clipboard unavailable in this browser.")}>Copy UPN</button>}
             <button className="pr-btn" data-testid="portal-drawer-export" onClick={exportRecord}>Export record</button>
           </div>
